@@ -1,0 +1,46 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Réservation — Une journée spectaculaire</title><style>*{box-sizing:border-box}body{margin:0;background:#fff4df;color:#251c2c;font:17px system-ui,sans-serif}header{background:linear-gradient(135deg,#251c2c,#741b36);color:white;text-align:center;padding:38px 18px;border-bottom:5px solid #d5a64b}h1{font-size:clamp(2rem,6vw,3.5rem);margin:8px}h2{color:#941b36}nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:#251c2c;padding:14px}nav a{color:white;text-decoration:none;padding:8px 14px;border-radius:8px}nav a:hover,nav a.active{background:#941b36}main{max-width:850px;margin:auto;padding:20px}section{background:white;border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 3px 15px #251c2c15}button,.btn{display:inline-block;background:#941b36;color:white;border:0;border-radius:9px;padding:12px 20px;font:inherit;cursor:pointer;text-decoration:none}button:hover,.btn:hover{background:#731126}footer{text-align:center;padding:20px}label{display:block;margin:14px 0}input{display:block;width:100%;max-width:320px;padding:10px;border:1px solid #aaa;border-radius:6px;font:inherit}li{margin:10px 0}summary{cursor:pointer;color:#941b36;font-weight:bold}dialog{border:0;border-radius:16px;width:min(420px,92%);padding:24px;color:#251c2c}dialog::backdrop{background:#0008}.gold{color:#f2ca78}.total{font-size:1.4rem;font-weight:bold}</style></head><body><header><div class="gold">✦ ÉVÉNEMENT CULTUREL ✦</div><h1>Une journée spectaculaire</h1><p>Réservation</p></header><nav><a href="index.html">Accueil</a><a href="menu.html">Menu</a><a href="reservation.html" class="active">Réservation</a></nav><style>
+.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;max-width:480px;margin:18px auto}
+.seat{padding:10px 2px;background:#eee3d3;color:#251c2c;border:1px solid #d5a64b}
+.seat.selected{background:#941b36;color:white}
+.stage{text-align:center;background:#251c2c;color:white;border-radius:8px;padding:12px;max-width:480px;margin:auto}
+select{font:inherit;padding:8px;max-width:100%;border-radius:6px}
+</style><style>
+.seat.occupied{background:#777;color:white;border-color:#666;cursor:not-allowed}
+.seat.occupied:hover{background:#777}
+.seat.selected:hover{background:#731126}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
+.ticket{border:2px dashed #d5a64b;background:#fff9ed;padding:22px;border-radius:12px;overflow-wrap:anywhere}
+.ticket h2{margin-top:0}.ticket p{margin:10px 0}
+#selection label{margin:10px 0}footer{font-size:.85rem}
+</style><main><section id="booking"><h2>Réserver vos places</h2>
+<label for="client">Nom et prénom du client</label><input id="client" maxlength="100" autocomplete="name" required placeholder="Votre nom et prénom">
+<p>Choisissez vos sièges puis le tarif de chaque place.</p><div class="stage">SCÈNE</div><div id="seats" class="seats"></div>
+<p class="legend"><span>⬜ Disponible</span><span>🟥 Sélectionné</span><span>⬛ Occupé</span></p>
+<div id="selection"></div><p class="total" id="total">Total : 0 DT</p><button id="confirm">Confirmer la réservation</button><p id="error" role="alert"></p></section>
+<section id="confirmation" hidden><div class="ticket"><p>✦ BILLET DE RÉSERVATION ✦</p><h2>Une journée spectaculaire</h2><p id="ticketname"></p><p>Jeudi 31 décembre 2026 · 10 h – 18 h</p><p>Centre culturel de Monastir</p><p id="ticketseats"></p><p id="ticketref"></p><p id="tickettotal" class="total"></p><p><strong>Statut : paiement à la caisse</strong></p></div>
+<p><strong>Veuillez conserver une capture d’écran de ce billet et la présenter à la caissière lors du paiement à la caisse.</strong></p>
+<button id="again">Nouvelle réservation</button></section></main><footer>© 2026 Une journée spectaculaire — Projet original. Tous droits réservés. Toute reproduction sans autorisation est interdite.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const occupied=new Set(['A2','A3','B5','C1','D7','E4']);
+const chosen=new Map();
+function render(){
+$('seats').replaceChildren();$('selection').replaceChildren();
+for(const row of ['A','B','C','D','E'])for(let n=1;n<=8;n++){
+const id=row+n,b=document.createElement('button');b.type='button';b.className='seat'+(occupied.has(id)?' occupied':chosen.has(id)?' selected':'');b.textContent=id;b.disabled=occupied.has(id);b.setAttribute('aria-label','Place '+id+(occupied.has(id)?' occupée':''));b.setAttribute('aria-pressed',String(chosen.has(id)));b.onclick=()=>{if(chosen.has(id))chosen.delete(id);else chosen.set(id,15);$('error').textContent='';render()};$('seats').append(b)}
+let total=0;
+for(const [id,price] of chosen){total+=price;const l=document.createElement('label');l.textContent='Place '+id+' — ';const sel=document.createElement('select');for(const [v,t] of [[15,'Moins de 18 ans — 15 DT'],[20,'18 ans et plus — 20 DT']]){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}sel.value=price;sel.onchange=()=>{chosen.set(id,Number(sel.value));render()};l.append(sel);$('selection').append(l)}
+$('total').textContent='Total à payer à la caisse : '+total+' DT';
+}
+$('confirm').onclick=()=>{
+const name=$('client').value.trim();
+if(!name){$('error').textContent='Veuillez saisir votre nom et prénom.';$('client').focus();return}
+if(!chosen.size){$('error').textContent='Veuillez sélectionner au moins une place.';return}
+$('ticketname').textContent='Client : '+name;
+$('ticketseats').textContent='Places : '+[...chosen].map(([id,p])=>id+' ('+(p===15?'moins de 18 ans':'18 ans et plus')+')').join(', ');
+$('ticketref').textContent='Référence : JS-'+Date.now().toString(36).toUpperCase();
+$('tickettotal').textContent='Total à payer : '+[...chosen.values()].reduce((a,b)=>a+b,0)+' DT';
+$('booking').hidden=true;$('confirmation').hidden=false;$('confirmation').scrollIntoView({behavior:'smooth'});
+};
+$('again').onclick=()=>{chosen.clear();$('client').value='';$('error').textContent='';$('confirmation').hidden=true;$('booking').hidden=false;render()};render();
+</script></body></html>
